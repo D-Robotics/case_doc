@@ -34,11 +34,12 @@ Combines multiple modality capabilities to build interaction experiences closer 
 
 ### 4. Advanced Cases
 
-For embodied intelligence scenarios, demonstrating PC simulation co-debugging and on-device deployment of the VLA (Vision-Language-Action) model, plus real-robot cases such as HoloBrain general object grasping and Pi0 & Pi05 towel folding.
+For embodied intelligence scenarios, demonstrating PC simulation co-debugging and on-device deployment of the VLA (Vision-Language-Action) model, plus real-robot cases such as HoloBrain general object grasping, Pi0 & Pi05 towel folding, and RTPolicy S600 towel folding.
 
 - **[Pi0 Hammer the Block (Simulation)](/advanced/vla)**: Deploy the RoboTwin simulation environment on PC and the Pi0 model on S600 for inference, covering PC simulation deployment, S600 on-device deployment, and run results.
 - **[HoloBrain General Object Grasping (Real Robot)](/advanced/holobrain)**: Configure the HoloBrain environment on RDK S600, deploy the model, and run a general object-grasping task, covering hardware setup, environment setup, and start/stop. See [FAQ](/advanced/holobrain#faq) for common issues.
 - **[Pi0 & Pi05 Fold the Towel (Real Robot)](/advanced/pi0_pi05)**: Train Pi0 and Pi05 for the towel-folding task with LeRobot, quantize and compile with OELLM 2.0, and deploy and run on-device; the training and deployment flow is covered in the [Pi0](/advanced/pi0_pi05/pi0) and [Pi05](/advanced/pi0_pi05/pi05) pages.
+- **[RTPolicy S600 Fold the Towel (Real Robot)](/advanced/rtpolicy)**: Complete the full workflow of the RTPolicy real-time multi-view vision-motion policy (VLA) on the RDK S600, including training and inference, quantization and compilation, and on-device deployment and running.
 
 ### 5. More Resources
 
