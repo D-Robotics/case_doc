@@ -17,7 +17,7 @@ VLA（Vision-Language-Action Model，视觉-语言-动作模型）是一种融�
 
 - 在 S600 部署 Pi0 模型，用于端侧推理并统计耗时。
 
-- 如需部署自训练的 Pi0 模型或进行实机联调部署，请参阅[参考资料](/more_resources)。
+- 如需部署自训练的 Pi0 模型或进行实机联调部署，请参阅 [参考资料](/more_resources)。
 
 该流程体验需要搭建 PC 端仿真环境，交互流程如下：
 
@@ -54,7 +54,7 @@ VLA（Vision-Language-Action Model，视觉-语言-动作模型）是一种融�
 
 :::warning
 
-请确保 PC 环境已安装 Conda，且 Conda 使用正常。Conda 安装可参考[Conda 安装](https://docs.conda.org.cn/projects/conda/en/stable/user-guide/install/linux.html)。
+请确保 PC 环境已安装 Conda，且 Conda 使用正常。Conda 安装可参考 [Conda 安装](https://docs.conda.org.cn/projects/conda/en/stable/user-guide/install/linux.html)。
 
 :::
 

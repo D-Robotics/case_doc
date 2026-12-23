@@ -15,7 +15,7 @@ This documentation collects typical application cases for the RDK S600 platform,
 Introduces how to connect and use common peripherals, helping you set up the hardware environment and verify basic functionality.
 
 - **[USB Peripherals](/getting_started/usb_peripherals)**: Python examples for USB serial ports, USB cameras, and USB audio devices, including OpenCV image capture and sounddevice recording/playback.
-- **[UART](/getting_started/uart)**: UART communication principles and pyserial usage, with an RS485 control demo using STS3215 bus servos.
+- **[UART](/getting_started/uart)**: UART communication principles and pyserial usage, with an RS-485 control demo using STS3215 bus servos.
 
 ### 2. Basic Cases
 
