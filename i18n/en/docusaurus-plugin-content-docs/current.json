@@ -43,8 +43,8 @@
     "message": "Cases for deploying the Vision-Language-Action (VLA) model in PC simulation and on the RDK S600.",
     "description": "The generated-index page description for category 1. 视觉语言动作模型（VLA） in sidebar docsSidebar"
   },
-  "sidebar.docsSidebar.category.3. Pi0 & Pi05 折叠毛巾（真机）": {
-    "message": "3. Pi0 & Pi05 Fold the Towel (Real Robot)",
-    "description": "The label for category 3. Pi0 & Pi05 折叠毛巾（真机） in sidebar docsSidebar"
+  "sidebar.docsSidebar.category.4.3 Pi0 & Pi05 折叠毛巾（真机）": {
+    "message": "4.3 Pi0 & Pi05 Fold the Towel (Real Robot)",
+    "description": "The label for category 4.3 Pi0 & Pi05 折叠毛巾（真机） in sidebar docsSidebar"
   }
 }
