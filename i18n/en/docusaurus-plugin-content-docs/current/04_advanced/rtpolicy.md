@@ -54,17 +54,21 @@ On-device deployment and running
 
 Perform the following steps on the training host in order:
 
-1. Create and activate the `rtpolicy` conda environment:
+1. Create and activate the `rtpolicy` conda environment (install FFmpeg 7 as well so TorchCodec can load its shared libraries):
 
     ```bash
-    conda create -n rtpolicy python=3.10 && conda activate rtpolicy
+    conda create -n rtpolicy python=3.10 "ffmpeg=7.*"
+    conda activate rtpolicy
     ```
 
-2. Clone the RTPolicy repository and install the dependencies:
+2. Clone the RTPolicy repository and install the dependencies (RTX 5090 requires the cu128 build that supports sm_120):
 
     ```bash
     git clone https://github.com/D-Robotics-AI-Lab/RTPolicy.git
     cd RTPolicy
+    python -m pip install \
+        torch==2.7.1+cu128 torchvision==0.22.1+cu128 \
+        --index-url https://download.pytorch.org/whl/cu128
     python -m pip install -r requirements.txt
     ```
 
@@ -75,7 +79,7 @@ Perform the following steps on the training host in order:
       --local-dir pretrained/dinov3-cnn-base
     ```
 
-    Visual module pretrained weights: `pretrained/dinov3-convnext-base-pretrain-lvd1689m/` (contains `config.json` + `model.safetensors`).
+    The visual module pretrained weights are located at `pretrained/dinov3-cnn-base/` and include `config.json` and `model.safetensors`.
 
 :::tip
 (Optional) View training curves with wandb: activate the `rtpolicy` environment on the training host and run `wandb login YOUR_API_KEY`.
@@ -106,11 +110,19 @@ task
 The key names must be consistent with your training configuration.
 :::
 
-Use the script `scripts/remap_lerobot_keys.py` in the delivery package to convert an existing LeRobot dataset into the RTPolicy-compatible format (key remapping examples: `observation.images.head_camera→head_cam`, `observation.state→state`). Run the following command:
+If this is your first time using the delivery package, download and extract it first (skip if already extracted):
 
 ```bash
-cd <rtpolicy_deploy path>
-python3 scripts/remap_lerobot_keys.py --src <raw dataset path> --dst <dataset output path>
+wget https://archive.d-robotics.cc/downloads/rdk_demo/rdk_s600_demo/rtpolicy_deploy.tar.gz
+tar zxvf rtpolicy_deploy.tar.gz
+```
+
+Use the script `scripts/remap_lerobot_keys.py` in the delivery package to convert an existing LeRobot dataset into the RTPolicy-compatible format (key remapping examples: `observation.images.head_camera→head_cam`, `observation.state→state`). Run the following command (replace `<raw dataset path>` and `<dataset output path>` with actual paths):
+
+```bash
+cd rtpolicy_deploy
+python3 scripts/remap_lerobot_keys.py \
+    --src <raw dataset path> --dst <dataset output path>
 ```
 
 ### Configuration file preparation
@@ -162,7 +174,7 @@ report_to: null
 |-|-|
 | `policy_config/dit_fm.yaml` | <ul><li>horizon=46</li><li>n_obs_steps=1</li><li>hidden_size=2048</li><li>depth=8</li><li>num_heads=32</li><li>flow-matching num_inference_timesteps</li><li>prediction_type=velocity</li><li>batch / epoch</li></ul> |
 | `robot_config/piperx_3v.yaml` | <ul><li>image_shape [3,480,640]</li><li>obs: each camera + state[N]</li><li>each action component is N-dimensional</li></ul> |
-| `observation_config/dinov3cnnl_3v_cnn_b.yaml` | <ul><li>vggt_target=dinov3cnn</li><li>dim_2d=1536</li><li>vggt_model_path=pretrained/dinov3-…</li><li>mv_fuser num_views</li></ul> |
+| `observation_config/dinov3cnnl_3v_cnn_b.yaml` | <ul><li>backbone_target=dinov3cnn</li><li>dim_2d=1024</li><li>backbone_path=pretrained/dinov3-cnn-base</li><li>mv_fuser num_views</li></ul> |
 | `dataset_config/demo_separated_dataset.yaml` | <ul><li>rgb_key comes from obs_encoder (camera order)</li><li>val_ratio</li><li>pad_after</li></ul> |
 
 ### Training command
@@ -188,13 +200,13 @@ python main.py --config-path=configs/rtpolicy_train \
     output_dir=outputs_100ep
 
 # Multi-GPU
-accelerate launch
+accelerate launch \
     --config_file configs/accelerate_config.yaml \
-    main.py  \
-    --config-path=configs/rtpolicy_train    \
-    --config-name=dit_fm_dinov3cnnb_3v_piper  \
-    train_dataset.path=<dataset_path>   \
-    train_dataset.task=<dataset_name>   \
+    main.py \
+    --config-path=configs/rtpolicy_train \
+    --config-name=dit_fm_dinov3cnnb_3v_piper \
+    train_dataset.path=<dataset_path> \
+    train_dataset.task=<dataset_name> \
     num_train_epochs=100 \
     dataloader_num_workers=64
 ```
@@ -220,13 +232,9 @@ checkpoints/<exp_name>/dit_fm_dinov3cnnl_3v/checkpoint-xxxxx
 
 ### Open-loop test
 
-Without connecting the robotic arm, run the native model and compare it with the GT:
+Without connecting the robotic arm, run the native model and compare it with the GT. If you have not obtained the delivery package yet, download and extract it first as described in the Data preparation section; if it is already extracted, directly activate the environment and enter the existing directory to run the open-loop test:
 
 ```bash
-# Download and extract the package
-wget https://archive.d-robotics.cc/downloads/rdk_demo/rdk_s600_demo/rtpolicy_deploy.tar.gz
-tar zxvf rtpolicy_deploy.tar.gz
-
 # Run the open-loop test
 conda activate rtpolicy
 cd rtpolicy_deploy
@@ -254,7 +262,7 @@ In this case, the server (model inference) runs on the host and the client (requ
 # Copy the client code to the S600 board
 scp -r rtpolicy_deploy/client root@<S600_ip>:<path>
 
-# On the PC: download and extract the rtpolicy_deploy package (same as the open-loop test; skip if already done)
+# On the PC: download and extract the rtpolicy_deploy package (skip if already extracted in the Data preparation section)
 wget https://archive.d-robotics.cc/downloads/rdk_demo/rdk_s600_demo/rtpolicy_deploy.tar.gz
 tar zxvf rtpolicy_deploy.tar.gz
 ```
