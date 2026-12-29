@@ -11,7 +11,7 @@ Object Detection 是计算机视觉中的核心任务，主要用于从图像或
 
 | 硬件要求 | 模型选择 | 性能 Benchmark |
 | --- | --- | --- |
-| RDK S600<br />USB 摄像头 | YOLO26x | 单核 120fps |
+| RDK S600<br />USB 摄像头 | YOLO26x | 单核 120 fps |
 
 
 ## 硬件连接

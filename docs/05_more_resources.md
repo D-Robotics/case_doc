@@ -15,4 +15,4 @@ sidebar_label: 5. 参考资料
 
 4. Pi0 模型量化教程 [RDK S600 Pi0/Pi0.5 量化指南](https://horizonrobotics.feishu.cn/wiki/Bj0hwHQ7RiQrHhk44yFcjZtTnih?renamingWikiNode=false)
 
-5. 基于 Piper 的 Pi0 真机部署 [RDK S600 Pi0 体验指南——真机 Piper 机械臂-10fps版本](https://horizonrobotics.feishu.cn/wiki/ZFWZwFkjRixunPkEzPMcqydon7d?renamingWikiNode=false)
+5. 基于 Piper 的 Pi0 真机部署 [RDK S600 Pi0 体验指南——真机 Piper 机械臂-10 fps 版本](https://horizonrobotics.feishu.cn/wiki/ZFWZwFkjRixunPkEzPMcqydon7d?renamingWikiNode=false)

@@ -15,4 +15,4 @@ sidebar_label: 5. References
 
 4. For the Pi0 model quantization tutorial, see the [S600 Pi0/Pi0.5 Quantization Guide](https://horizonrobotics.feishu.cn/wiki/Bj0hwHQ7RiQrHhk44yFcjZtTnih?renamingWikiNode=false)
 
-5. For real-robot deployment of Pi0 based on Piper, see the [RDK S600 Pi0 Experience Guide – Real Piper Robotic Arm - 10fps Version](https://horizonrobotics.feishu.cn/wiki/ZFWZwFkjRixunPkEzPMcqydon7d?renamingWikiNode=false)
+5. For real-robot deployment of Pi0 based on Piper, see the [RDK S600 Pi0 Experience Guide – Real Piper Robotic Arm - 10 fps Version](https://horizonrobotics.feishu.cn/wiki/ZFWZwFkjRixunPkEzPMcqydon7d?renamingWikiNode=false)
