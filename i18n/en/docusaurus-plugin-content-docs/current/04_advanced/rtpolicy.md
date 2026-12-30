@@ -1,6 +1,6 @@
 ---
 title: "RTPolicy S600 Fold the Towel (Real Robot)"
-description: "Train, quantize, compile, and deploy the RTPolicy real-time multi-view vision-motion policy (VLA) on the RDK S600."
+description: "Train, quantize, compile, and deploy the RTPolicy real-time multi-view visuomotor policy on the RDK S600."
 sidebar_position: 4
 sidebar_label: 4. RTPolicy S600 Fold the Towel (Real Robot)
 ---
@@ -9,7 +9,7 @@ sidebar_label: 4. RTPolicy S600 Fold the Towel (Real Robot)
 
 ## Overview
 
-**RTPolicy** is a real-time multi-view vision-motion policy (VA) from D-Robotics for high-precision robot manipulation on edge devices. To address the high latency caused by heavy visual backbones, excessive multi-view tokens, and multi-step action generation, it performs cross-view information interaction through view-aware feature fusion before compression, then compresses multi-view tokens into a small number of scene tokens through visual compression; together with few-step flow-matching action generation, this significantly reduces inference overhead. Officially, it achieves an average success rate of 52.26% across all 50 RoboTwin 2.0 tasks (46.4% for pi0) and an average success rate of 72.0% on real dual-arm robots; it achieves real-time inference at 32.9 Hz on the RDK S600. This document uses towel folding as an example to introduce the full training, quantization, and deployment workflow on the RDK S600.
+**RTPolicy** is a real-time multi-view visuomotor policy from D-Robotics for high-precision robot manipulation on edge devices. To address the high latency caused by heavy visual backbones, excessive multi-view tokens, and multi-step action generation, it performs cross-view information interaction through view-aware feature fusion before compression, then compresses multi-view tokens into a small number of scene tokens through visual compression; together with few-step flow-matching action generation, this significantly reduces inference overhead. Officially, it achieves an average success rate of 52.26% across all 50 RoboTwin 2.0 tasks (46.4% for pi0) and an average success rate of 72.0% on real dual-arm robots; it achieves real-time inference at 32.9 Hz on the RDK S600. This document uses towel folding as an example to introduce the full training, quantization, and deployment workflow on the RDK S600.
 
 ## Workflow overview
 
