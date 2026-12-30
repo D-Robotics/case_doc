@@ -34,7 +34,7 @@ sidebar_position: 1
 
 ### 4. 高阶案例
 
-面向具身智能场景，展示**视觉-语言-动作（VLA）模型、多视角视觉运动策略（Multi-View Visuomotor Policy）**的 PC 仿真联调与端侧部署，以及 HoloBrain 通用物体抓取、Pi0 & Pi05 折叠毛巾、RTPolicy S600 叠毛巾等真机部署案例。
+面向具身智能场景，展示 **视觉-语言-动作（VLA）模型、多视角视觉运动策略（Multi-View Visuomotor Policy）** 的 PC 仿真联调与端侧部署，以及 HoloBrain 通用物体抓取、Pi0 & Pi05 折叠毛巾、RTPolicy S600 叠毛巾等真机部署案例。
 
 - **[Pi0 敲木块（仿真）](/advanced/vla)**：在 PC 端部署 RoboTwin 仿真环境，在 S600 端侧部署 Pi0 模型进行推理，涵盖 PC 仿真部署、S600 端侧部署与运行结果展示。
 - **[HoloBrain 通用物体抓取（真机）](/advanced/holobrain)**：在 RDK S600 上完成 HoloBrain 环境配置、模型部署与通用物体抓取任务运行，涵盖硬件准备、环境搭建、启动停止。常见问题见 [FAQ](/advanced/holobrain#faq)。
