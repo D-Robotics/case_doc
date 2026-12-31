@@ -1,6 +1,6 @@
 ---
 title: "RTPolicy S600 叠毛巾（真机）"
-description: "在 RDK S600 上完成 RTPolicy 实时多视角视觉运动策略（VLA）的训练、量化编译与板端部署运行全流程。"
+description: "在 RDK S600 上完成 RTPolicy 实时多视角视觉运动策略（Multi-View Visuomotor Policy）的训练、量化编译与板端部署运行全流程。"
 sidebar_position: 4
 sidebar_label: 4.4 RTPolicy S600 叠毛巾（真机）
 ---
@@ -9,7 +9,7 @@ sidebar_label: 4.4 RTPolicy S600 叠毛巾（真机）
 
 ## 简介
 
-**RTPolicy** 是地瓜机器人推出的实时多视角视觉运动策略（VLA），面向机器人在边缘设备上的高精度操作。针对视觉骨干过重、多视角 token 过多与动作生成需多步迭代带来的高延迟，它通过视角感知特征融合在压缩之前完成跨视角信息交互，再由视觉压缩把多视角 token 压到少量场景 token，配合少步流匹配动作生成显著降低推理开销。官方在 RoboTwin 2.0 全部 50 个任务上平均成功率达 52.26%（pi0 为 46.4%），真机双臂平均 72.0%；在 RDK S600 上实现 32.9hz 的实时推理。本文将以叠毛巾为例，介绍其在 RDK S600 上的训练、量化与部署全流程。
+**RTPolicy** 是地瓜机器人推出的实时多视角视觉运动策略（Multi-View Visuomotor Policy），面向机器人在边缘设备上的高精度操作。针对视觉骨干过重、多视角 token 过多与动作生成需多步迭代带来的高延迟，它通过视角感知特征融合在压缩之前完成跨视角信息交互，再由视觉压缩把多视角 token 压到少量场景 token，配合少步流匹配动作生成显著降低推理开销。官方在 RoboTwin 2.0 全部 50 个任务上平均成功率达 52.26%（pi0 为 46.4%），真机双臂平均 72.0%；在 RDK S600 上实现 32.9hz 的实时推理。本文将以叠毛巾为例，介绍其在 RDK S600 上的训练、量化与部署全流程。
 
 ## 流程总览
 
@@ -54,17 +54,21 @@ sidebar_label: 4.4 RTPolicy S600 叠毛巾（真机）
 
 在训练主机上依次完成以下操作：
 
-1. 创建并激活 `rtpolicy` conda 环境：
+1. 创建并激活 `rtpolicy` conda 环境（需一并安装 FFmpeg 7，供 TorchCodec 加载动态库）：
 
     ```bash
-    conda create -n rtpolicy python=3.10 && conda activate rtpolicy
+    conda create -n rtpolicy python=3.10 "ffmpeg=7.*"
+    conda activate rtpolicy
     ```
 
-2. 克隆 RTPolicy 仓库并安装依赖：
+2. 克隆 RTPolicy 仓库并安装依赖（RTX 5090 需安装支持 sm_120 的 cu128 构建）：
 
     ```bash
     git clone https://github.com/D-Robotics-AI-Lab/RTPolicy.git
     cd RTPolicy
+    python -m pip install \
+        torch==2.7.1+cu128 torchvision==0.22.1+cu128 \
+        --index-url https://download.pytorch.org/whl/cu128
     python -m pip install -r requirements.txt
     ```
 
@@ -75,7 +79,7 @@ sidebar_label: 4.4 RTPolicy S600 叠毛巾（真机）
       --local-dir pretrained/dinov3-cnn-base
     ```
 
-    视觉模块预训练权重：`pretrained/dinov3-convnext-base-pretrain-lvd1689m/`（包含 `config.json` + `model.safetensors`）。
+    视觉模块预训练权重位于 `pretrained/dinov3-cnn-base/`，其中包含 `config.json` 和 `model.safetensors`。
 
 :::tip
 （可选）用 wandb 看训练曲线：在训练主机上激活 `rtpolicy` 环境后执行 `wandb login YOUR_API_KEY`。
@@ -106,18 +110,26 @@ task
 键名需与你的训练配置保持一致。
 :::
 
-用交付包下的脚本 `scripts/remap_lerobot_keys.py` 把已有 LeRobot 数据集转成 RTPolicy 兼容格式（键名 remap 如 `observation.images.head_camera→head_cam`、`observation.state→state`）。指令如下：
+首次使用交付包时，先下载并解压功能包（已解压可跳过）：
 
 ```bash
-cd <rtpolicy_deploy 路径>
-python3 scripts/remap_lerobot_keys.py --src <原生数据路径> --dst <数据集输出路径>
+wget https://archive.d-robotics.cc/downloads/rdk_demo/rdk_s600_demo/rtpolicy_deploy.tar.gz
+tar zxvf rtpolicy_deploy.tar.gz
+```
+
+用交付包下的脚本 `scripts/remap_lerobot_keys.py` 把已有 LeRobot 数据集转成 RTPolicy 兼容格式（键名 remap 如 `observation.images.head_camera→head_cam`、`observation.state→state`）。指令如下（将 `<原生数据路径>`、`<数据集输出路径>` 替换为实际路径）：
+
+```bash
+cd rtpolicy_deploy
+python3 scripts/remap_lerobot_keys.py \
+    --src <原生数据路径> --dst <数据集输出路径>
 ```
 
 ### 配置文件准备
 
 在 `RTPolicy/configs/rtpolicy_train/` 下增加一份你机器人的配置。
 
-:::note 说明
+:::tip 说明
 示例文件为 `dit_fm_dinov3cnnb_3v_piper.yaml`，piper 双臂 3 视角，换成你的机器人/相机数对应配置。
 :::
 
@@ -162,7 +174,7 @@ report_to: null
 |-|-|
 | `policy_config/dit_fm.yaml` | <ul><li>horizon=46</li><li>n_obs_steps=1</li><li>hidden_size=2048</li><li>depth=8</li><li>num_heads=32</li><li>flow-matching num_inference_timesteps</li><li>prediction_type=velocity</li><li>batch / epoch</li></ul> |
 | `robot_config/piperx_3v.yaml` | <ul><li>image_shape [3,480,640]</li><li>obs: 各相机 + state[N]</li><li>action 各分量均 N 维</li></ul> |
-| `observation_config/dinov3cnnl_3v_cnn_b.yaml` | <ul><li>vggt_target=dinov3cnn</li><li>dim_2d=1536</li><li>vggt_model_path=pretrained/dinov3-…</li><li>mv_fuser num_views</li></ul> |
+| `observation_config/dinov3cnnl_3v_cnn_b.yaml` | <ul><li>backbone_target=dinov3cnn</li><li>dim_2d=1024</li><li>backbone_path=pretrained/dinov3-cnn-base</li><li>mv_fuser num_views</li></ul> |
 | `dataset_config/demo_separated_dataset.yaml` | <ul><li>rgb_key 取自 obs_encoder（相机顺序）</li><li>val_ratio</li><li>pad_after</li></ul> |
 
 ### 训练命令
@@ -188,13 +200,13 @@ python main.py --config-path=configs/rtpolicy_train \
     output_dir=outputs_100ep
 
 #多卡
-accelerate launch
+accelerate launch \
     --config_file configs/accelerate_config.yaml \
-    main.py  \
-    --config-path=configs/rtpolicy_train    \
-    --config-name=dit_fm_dinov3cnnb_3v_piper  \
-    train_dataset.path=<dataset_path>   \
-    train_dataset.task=<dataset_name>   \
+    main.py \
+    --config-path=configs/rtpolicy_train \
+    --config-name=dit_fm_dinov3cnnb_3v_piper \
+    train_dataset.path=<dataset_path> \
+    train_dataset.task=<dataset_name> \
     num_train_epochs=100 \
     dataloader_num_workers=64
 ```
@@ -220,13 +232,9 @@ checkpoints/<exp_name>/dit_fm_dinov3cnnl_3v/checkpoint-xxxxx
 
 ### 开环测试
 
-不接机械臂，跑原生模型与 GT 对比：
+不接机械臂，跑原生模型与 GT 对比。尚未获取功能包时，请先按数据准备章节下载并解压；已解压时，直接激活环境并进入已有目录执行开环测试：
 
 ```bash
-#获取功能包，解压
-wget https://archive.d-robotics.cc/downloads/rdk_demo/rdk_s600_demo/rtpolicy_deploy.tar.gz
-tar zxvf rtpolicy_deploy.tar.gz
-
 #运行开环测试
 conda activate rtpolicy
 cd rtpolicy_deploy
@@ -254,7 +262,7 @@ python3 -m pc openloop  \
 #把客户端代码传到S600板端
 scp -r rtpolicy_deploy/client root@<S600_ip>:<path>
 
-#PC端：获取rtpolicy_deploy功能包，解压(与开环测试操作一致，若已操作则跳过)
+#PC端：获取rtpolicy_deploy功能包并解压（若已在数据准备章节解压则跳过）
 wget https://archive.d-robotics.cc/downloads/rdk_demo/rdk_s600_demo/rtpolicy_deploy.tar.gz
 tar zxvf rtpolicy_deploy.tar.gz
 ```
