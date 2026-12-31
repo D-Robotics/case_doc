@@ -13,6 +13,8 @@ import remarkDocScope from "./src/remark/remark-doc-scope.js";
 import remarkWrapTables from "./src/remark/remark-wrap-tables.js";
 import rehypeWrapTables from "./src/rehype/rehype-wrap-tables.js";
 
+const guajiAssistantOrigin = process.env.GUAJI_ASSISTANT_ORIGIN?.trim();
+
 
 const resolvedBaseUrl =
   process.env.DOCS_BASE_URL?.trim() || "/case_doc/";
@@ -145,7 +147,7 @@ const config = {
       }),
     ],
   ],
-  plugins: ['@d-robotics/docusaurus-plugin-guaji',
+  plugins: [['@d-robotics/docusaurus-plugin-guaji', guajiAssistantOrigin ? { assistantOrigin: guajiAssistantOrigin } : {}],
     require.resolve("./src/plugins/sidebar-scope-config-plugin"),
     require.resolve("./src/plugins/localized-404-redirect-plugin"),
     [
